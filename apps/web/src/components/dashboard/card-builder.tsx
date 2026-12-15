@@ -10,6 +10,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { SITE_HOST } from "@/lib/site";
 import { useCreateKard, useUpdateKard } from "@/hooks/use-kard";
 import { useToast } from "@/components/ui"; // ✅ single import — was duplicated before
 import { Input, Textarea, Button, Badge, Spinner } from "@/components/ui";
@@ -368,7 +369,7 @@ export function CardBuilder({
           </h1>
           {form.username && (
             <p className="text-[11px] text-[#888] mt-0.5">
-              kard.io/{form.username}
+              {SITE_HOST}/{form.username}
             </p>
           )}
         </div>
@@ -456,7 +457,7 @@ export function CardBuilder({
                       set("username", e.target.value.toLowerCase())
                     }
                     placeholder="yourname"
-                    prefix="kard.io/"
+                    prefix={`${SITE_HOST}/`}
                     error={errors.username}
                     hint="Lowercase letters, numbers, _ and - only"
                     disabled={!isNew} // can't change username after creation
@@ -790,7 +791,7 @@ export function CardBuilder({
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 bg-[#f6f3ee] border border-[#e5e5e5] rounded-[16px] px-3 py-2.5">
                         <span className="text-[11px] text-[#666] font-mono flex-1 truncate">
-                          kard.io/{kard.username}
+                          {SITE_HOST}/{kard.username}
                         </span>
                         <button
                           onClick={() => {

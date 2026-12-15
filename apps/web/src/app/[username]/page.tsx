@@ -4,7 +4,11 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { generateCardMetadata } from "@/lib/metadata";
-import { getDemoKard, isDemoUsername } from "@/lib/demo-kard";
+import { accountsOpen } from "@/lib/accounts";
+import { isUsername } from "@/lib/validations";
+import { SaveContactButton } from "@/components/kard/save-contact-button";
+import { VerifiedBadge } from "@/components/kard/verified-badge";
+import { type KardMode } from "@/components/kard/kardModes";
 import { KardCard } from "@/components/kard/kard-card";
 
 interface Props { params: { username: string } }
@@ -14,11 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function getKard(username: string) {
+  // Anything that could never be a card (favicon.ico, a stray path) is a plain 404.
+  if (!isUsername(username) || !accountsOpen()) return null;
   const normalized = username.toLowerCase();
-
-  if (isDemoUsername(normalized)) {
-    return getDemoKard();
-  }
 
   const kard = await prisma.kard.findUnique({
     where: { username: normalized, active: true },
@@ -67,15 +69,22 @@ export default async function KardViewerPage({ params }: Props) {
   const session = await getServerSession(authOptions);
   const isOwner = session?.user?.id === kard.user?.id;
 
+  // Minimal shows one link. Only Personal cards hand over email and phone.
+  const links = kard.mode === "MINIMAL" ? kard.links.slice(0, 1) : kard.links;
+  const personal = kard.mode === "PERSONAL";
+  const theme = kard.theme.toLowerCase() as KardMode;
+
   const socials = {
-    linkedin: kard.links.find((l) => l.type.toLowerCase() === "linkedin")?.url,
-    twitter: kard.links.find((l) => l.type.toLowerCase() === "twitter" || l.type.toLowerCase() === "x")?.url,
-    github: kard.links.find((l) => l.type.toLowerCase() === "github")?.url,
+    linkedin: links.find((l) => l.type.toLowerCase() === "linkedin")?.url,
+    twitter: links.find((l) => l.type.toLowerCase() === "twitter" || l.type.toLowerCase() === "x")?.url,
+    github: links.find((l) => l.type.toLowerCase() === "github")?.url,
+    instagram: links.find((l) => l.type === "INSTAGRAM")?.url,
+    custom: links.find((l) => l.type === "CUSTOM")?.url,
   };
 
   return (
     <main className="page-reveal min-h-screen bg-[#f6f3ee] p-4 text-black">
-      <div className="kard-container flex min-h-screen items-center justify-center py-10">
+      <div className="kard-container flex min-h-screen flex-col items-center justify-center gap-5 py-10">
         <KardCard
           name={`${kard.firstName} ${kard.lastName}`}
           role={kard.headline}
@@ -84,6 +93,13 @@ export default async function KardViewerPage({ params }: Props) {
           kardId={kard.username}
           socials={socials}
           showEdit={isOwner}
+          theme={theme}
+          badge={<VerifiedBadge level={kard.user?.verification?.level ?? 0} isDark={theme !== "light"} />}
+        />
+        <SaveContactButton
+          className="max-w-[320px]"
+          isDark={false}
+          kard={{ firstName: kard.firstName, lastName: kard.lastName, headline: kard.headline, company: kard.company, avatarUrl: kard.avatarUrl, email: personal ? kard.email : null, phone: personal ? kard.phone : null, links }}
         />
       </div>
     </main>

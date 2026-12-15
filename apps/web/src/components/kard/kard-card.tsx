@@ -15,6 +15,7 @@ export interface KardCardProps {
   className?: string;
   theme?: KardMode;
   imageTransform?: ImageTransform;
+  badge?: React.ReactNode;
 }
 
 export function KardCard({
@@ -29,6 +30,7 @@ export function KardCard({
   className,
   theme = "dark",
   imageTransform,
+  badge,
 }: KardCardProps) {
   return (
     <Kard
@@ -43,6 +45,7 @@ export function KardCard({
       showEdit={showEdit}
       onEdit={onEdit}
       className={className}
+      badge={badge}
     />
   );
 }

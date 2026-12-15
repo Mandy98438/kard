@@ -5,8 +5,10 @@
 
 import { Resend } from "resend";
 
+import { SITE_HOST } from "@/lib/site";
+
 const resend = new Resend(process.env.RESEND_API_KEY || "re_dummy_key_for_local_dev");
-const FROM = process.env.RESEND_FROM_EMAIL ?? "noreply@kard.io";
+const FROM = process.env.RESEND_FROM_EMAIL ?? "onboarding@resend.dev";
 
 // ── Verification email ────────────────────────
 export async function sendVerificationEmail({
@@ -62,16 +64,17 @@ export async function sendAbuseReportNotification({
   reason: string;
   reportId: string;
 }) {
-  if (!process.env.RESEND_API_KEY) {
-    console.log(`[MOCK EMAIL] Abuse report notification for kard.io/${kardUsername} (Reason: ${reason})`);
+  const to = process.env.REPORTS_EMAIL;
+  if (!process.env.RESEND_API_KEY || !to) {
+    console.log(`[MOCK EMAIL] Abuse report notification for ${SITE_HOST}/${kardUsername} (Reason: ${reason})`);
     return;
   }
   await resend.emails.send({
     from: FROM,
-    to: "reports@kard.io",
+    to,
     subject: `[Report] Card reported: ${kardUsername}`,
     html: `
-      <p><strong>Card:</strong> kard.io/${kardUsername}</p>
+      <p><strong>Card:</strong> ${SITE_HOST}/${kardUsername}</p>
       <p><strong>Reason:</strong> ${reason}</p>
       <p><strong>Report ID:</strong> ${reportId}</p>
     `,

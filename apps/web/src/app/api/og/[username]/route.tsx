@@ -8,12 +8,14 @@
 import { ImageResponse } from "next/og";
 import { type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
+import { accountsOpen } from "@/lib/accounts";
+import { SITE_HOST } from "@/lib/site";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { username: string } }
 ) {
-  const kard = await prisma.kard.findUnique({
+  const kard = !accountsOpen() ? null : await prisma.kard.findUnique({
     where: { username: params.username.toLowerCase(), active: true },
     select: {
       firstName: true,
@@ -202,7 +204,7 @@ export async function GET(
             KARD
           </span>
           <span style={{ color: sub, fontSize: 16 }}>
-            · kard.io/{params.username}
+            · {`${SITE_HOST}/${params.username}`}
           </span>
         </div>
       </div>

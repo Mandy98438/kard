@@ -7,9 +7,10 @@ import { z } from "zod";
 
 // ── Username rules ────────────────────────────
 const USERNAME_REGEX = /^[a-z0-9_-]{3,30}$/;
+export const isUsername = (value: string) => USERNAME_REGEX.test(value.toLowerCase());
 const RESERVED_WORDS = [
   "admin", "api", "app", "auth", "blog", "dashboard", "dev",
-  "help", "home", "kard", "login", "me", "new", "onboarding",
+  "demo", "help", "home", "kard", "login", "me", "new", "onboarding",
   "pro", "pricing", "profile", "report", "settings", "signup",
   "support", "terms", "privacy", "verify", "www",
 ];
@@ -35,7 +36,7 @@ export const platformLinkSchema = z.object({
 export const createKardSchema = z.object({
   username: usernameSchema,
   mode: z.enum(["minimal", "professional", "personal"]),
-  theme: z.enum(["dark", "light"]),
+  theme: z.enum(["dark", "light", "glass"]),
   firstName: z.string().min(1).max(50).trim(),
   lastName: z.string().min(1).max(50).trim(),
   headline: z.string().min(1).max(100).trim(),

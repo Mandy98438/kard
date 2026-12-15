@@ -26,17 +26,18 @@ interface SaveContactButtonProps {
 }
 
 function buildVCard(kard: SaveContactButtonProps["kard"]): string {
+  const esc = (text: string) => text.replace(/([\\,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
   const lines = [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    `N:${kard.lastName};${kard.firstName};;;`,
-    `FN:${kard.firstName} ${kard.lastName}`,
-    kard.headline ? `TITLE:${kard.headline}` : null,
-    kard.company ? `ORG:${kard.company}` : null,
+    `N:${esc(kard.lastName)};${esc(kard.firstName)};;;`,
+    `FN:${esc(`${kard.firstName} ${kard.lastName}`)}`,
+    kard.headline ? `TITLE:${esc(kard.headline)}` : null,
+    kard.company ? `ORG:${esc(kard.company)}` : null,
     kard.email ? `EMAIL;TYPE=INTERNET:${kard.email}` : null,
     kard.phone ? `TEL;TYPE=CELL:${kard.phone}` : null,
     // Add social links as URLs
-    ...kard.links.map((l) => `URL;TYPE=${l.label}:${l.url}`),
+    ...kard.links.map((l) => `URL:${l.url}`),
     "END:VCARD",
   ].filter(Boolean);
 
@@ -71,12 +72,12 @@ export function SaveContactButton({
     <button
       onClick={handleSave}
       className={cn(
-        "w-full py-3 rounded-xl font-medium text-[13px] tracking-wide transition-all duration-200",
+        "w-full py-3 rounded-xl font-medium text-sm transition-all duration-200",
         saved
           ? isDark
             ? "bg-[#1a3a1a] text-[#4CAF50] border border-[#2a4a2a]"
             : "bg-[#e4f0dc] text-[#3a7a28] border border-[#b0d0a0]"
-          : "bg-[#E07020] hover:bg-[#c85e18] text-white",
+          : "bg-[#ff6600] hover:bg-[#ff8533] text-black",
         className
       )}
       aria-label="Save contact to phone"
@@ -86,7 +87,7 @@ export function SaveContactButton({
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M2 7l3.5 3.5L12 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          Saved to contacts
+          Contact file downloaded
         </span>
       ) : (
         <span className="flex items-center justify-center gap-2">

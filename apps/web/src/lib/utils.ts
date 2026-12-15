@@ -1,5 +1,6 @@
 import { customAlphabet } from "nanoid";
 import { prisma } from "@/lib/db";
+import { SITE_URL } from "@/lib/site";
 
 // ── Short code generator ──────────────────────
 // Generates KRD-XXXX style codes
@@ -20,12 +21,8 @@ export async function generateShortCode(): Promise<string> {
 }
 
 // ── Card URL helpers ──────────────────────────
-export function getCardUrl(username: string, mode?: string): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://kard.io";
-  if (mode && mode !== "professional") {
-    return `${base}/${username}/${mode}`;
-  }
-  return `${base}/${username}`;
+export function getCardUrl(username: string): string {
+  return `${SITE_URL}/${username}`;
 }
 
 // ── Verification level label ──────────────────

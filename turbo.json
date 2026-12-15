@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": [
+    "VERCEL_PROJECT_PRODUCTION_URL",
     "DATABASE_URL",
     "DIRECT_URL",
     "NEXTAUTH_URL",

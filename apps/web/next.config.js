@@ -1,6 +1,18 @@
+// The public address: NEXT_PUBLIC_APP_URL if it is a real one, else the Vercel
+// production domain. A leftover localhost value must never reach visitors.
+const isLocal = (url) => !url || /localhost|127\.0\.0\.1/.test(url);
+function siteUrl() {
+  const set = process.env.NEXT_PUBLIC_APP_URL;
+  if (process.env.NODE_ENV !== "production") return set || "http://localhost:3000";
+  if (!isLocal(set)) return set.replace(/\/$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return vercel ? `https://${vercel}` : "https://synopsis12-web.vercel.app";
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: { NEXT_PUBLIC_SITE_URL: siteUrl() },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },

@@ -211,6 +211,7 @@ enum CardMode {
 enum Theme {
   DARK
   LIGHT
+  GLASS
 }
 
 enum PlatformType {

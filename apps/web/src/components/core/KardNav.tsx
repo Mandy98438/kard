@@ -29,7 +29,7 @@ const KARD_NAV_ITEMS: CardNavItem[] = [
     links: [
       { label: "Demo",         href: "/demo",          ariaLabel: "View Kard demo" },
       { label: "How it works", href: "/#how-it-works", ariaLabel: "How Kard works" },
-      { label: "Card modes",   href: "/#features",     ariaLabel: "Card modes" },
+      { label: "What you get", href: "/#features",     ariaLabel: "What you get" },
     ],
   },
   {
@@ -79,7 +79,8 @@ function KardLogo() {
 
 // ─── KardNav ─────────────────────────────────────────────────────────────────
 
-export default function KardNav() {
+export default function KardNav({ accountsOpen }: { accountsOpen: boolean }) {
+  const items = accountsOpen ? KARD_NAV_ITEMS : KARD_NAV_ITEMS.filter((item) => item.label !== "Connect");
   const [isHamburgerOpen, setIsHamburgerOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const navRef = useRef<HTMLDivElement | null>(null);
@@ -220,7 +221,10 @@ export default function KardNav() {
           </div>
 
           {/* CTA buttons — desktop */}
-          <div className="hidden md:flex items-center gap-2">
+          {!accountsOpen && (
+            <Link href="/demo" className="hidden rounded-full bg-[#ff6600] px-4 py-1.5 text-sm font-semibold text-black md:block">See the demo</Link>
+          )}
+          <div className={accountsOpen ? "hidden md:flex items-center gap-2" : "hidden"}>
             <Link
               href="/auth/signin"
               className="px-4 py-1.5 text-sm font-medium border border-black rounded-full text-black no-underline hover:bg-black hover:text-white transition-colors duration-200"
@@ -229,7 +233,7 @@ export default function KardNav() {
             </Link>
             <Link
               href="/auth/signin"
-              className="px-4 py-1.5 text-sm font-semibold rounded-full text-white no-underline hover:opacity-90 transition-opacity duration-200"
+              className="px-4 py-1.5 text-sm font-semibold rounded-full text-black no-underline hover:opacity-90 transition-opacity duration-200"
               style={{ backgroundColor: "#F97316" }}
             >
               Get started
@@ -244,7 +248,7 @@ export default function KardNav() {
           }`}
           aria-hidden={!isExpanded}
         >
-          {KARD_NAV_ITEMS.map((item, idx) => (
+          {items.map((item, idx) => (
             <div
               key={item.label}
               ref={setCardRef(idx)}

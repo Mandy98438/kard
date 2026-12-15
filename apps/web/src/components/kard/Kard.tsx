@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Edit3 } from "lucide-react";
 import { KardLogo } from "./kard-logo";
@@ -33,6 +33,7 @@ export interface KardProps {
   onEdit?: () => void;
   editHref?: string;
   className?: string;
+  badge?: React.ReactNode;
 }
 
 const BARCODE_BARS = [0,4,7,12,15,19,22,27,30,34,37,42,46,49,53,58,61,65,68,73,76,80,83,88,92,95,99,104,107,111,114,119,122,126,129,134,138];
@@ -92,6 +93,7 @@ export function Kard({
   onEdit,
   editHref = "/dashboard",
   className,
+  badge,
 }: KardProps) {
   const [imgError, setImgError] = useState(false);
   const [glassVars, setGlassVars] = useState({
@@ -100,6 +102,7 @@ export function Kard({
     "--glass-color-3": "#111827",
     "--glass-text": "#ffffff",
   } as React.CSSProperties);
+  const photo = useRef<HTMLImageElement>(null);
   const extractedFor = useRef<string | null>(null);
   const hasSocials = socialLinks && Object.values(socialLinks).some(Boolean);
 
@@ -110,10 +113,11 @@ export function Kard({
     [imageTransform.x, imageTransform.y, imageTransform.scale]
   );
 
-  const handleLoad = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
-    if (mode !== "glass" || !imageUrl || extractedFor.current === imageUrl) return;
+  const tintGlass = useCallback(() => {
+    const img = photo.current;
+    if (!img?.complete || !img.naturalWidth || mode !== "glass" || !imageUrl || extractedFor.current === imageUrl) return;
     try {
-      const { colors, text } = extractDominantColors(event.currentTarget);
+      const { colors, text } = extractDominantColors(img);
       extractedFor.current = imageUrl;
       setGlassVars({
         "--glass-color-1": colors[0] ?? "#334155",
@@ -125,6 +129,9 @@ export function Kard({
       extractedFor.current = imageUrl;
     }
   }, [imageUrl, mode]);
+
+  // The photo has often loaded already when the look changes or the page hydrates.
+  useEffect(tintGlass, [tintGlass]);
 
   const editControl = showEdit ? (
     onEdit ? (
@@ -152,12 +159,13 @@ export function Kard({
       <div className="kard-photo-wrap">
         {imageUrl && !imgError ? (
           <img
+            ref={photo}
             src={imageUrl}
             alt={`${name}'s photo`}
             className="kard-photo"
             style={photoStyle}
             crossOrigin="anonymous"
-            onLoad={handleLoad}
+            onLoad={tintGlass}
             onError={() => setImgError(true)}
           />
         ) : (
@@ -169,6 +177,7 @@ export function Kard({
 
       <div className="kard-name">{name}</div>
       <div className="kard-role">{title}</div>
+      {badge && <div className="kard-badge">{badge}</div>}
 
       {hasSocials && (
         <div className="kard-socials">
@@ -185,17 +194,19 @@ export function Kard({
           <Barcode />
           <span className="barcode-num">0 35545 82358 78 1</span>
         </div>
-        <span className="kard-id">ID : kard.io/{barcodeId}</span>
+        <span className="kard-id">ID: {barcodeId}</span>
       </div>
 
       <style jsx>{`
         .kard {
-          width: 320px;
+          width: 100%;
+          max-width: 320px;
+          text-align: left;
           border-radius: 24px;
           padding: 20px 20px 24px;
           position: relative;
           overflow: hidden;
-          font-family: var(--font-sans, system-ui, sans-serif);
+          font-family: inherit;
           animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .kard-dark {
@@ -255,7 +266,7 @@ export function Kard({
           overflow: hidden;
           text-overflow: ellipsis;
         }
-        .kard-edit {
+        .kard :global(.kard-edit) {
           color: currentColor;
           background: color-mix(in srgb, currentColor 10%, transparent);
           border-radius: 8px;
@@ -268,7 +279,7 @@ export function Kard({
           cursor: pointer;
           transition: background 0.2s, color 0.2s;
         }
-        .kard-edit:hover { color: #f97316; }
+        .kard :global(.kard-edit:hover) { color: #f97316; }
         .kard-photo-wrap {
           position: relative;
           width: 100%;
@@ -312,13 +323,14 @@ export function Kard({
           margin: 0 0 16px;
           font-weight: 400;
         }
+        .kard-badge { margin: -4px 0 16px; }
         .kard-socials {
           display: flex;
           gap: 14px;
           align-items: center;
           margin-bottom: 22px;
         }
-        .social-icon {
+        .kard :global(.social-icon) {
           width: 36px;
           height: 36px;
           border-radius: 50%;
@@ -331,7 +343,7 @@ export function Kard({
           transition: border-color 0.2s, color 0.2s, background 0.2s, opacity 0.2s;
           text-decoration: none;
         }
-        .social-icon:hover {
+        .kard :global(.social-icon:hover) {
           border-color: #f97316;
           color: #f97316;
           opacity: 1;

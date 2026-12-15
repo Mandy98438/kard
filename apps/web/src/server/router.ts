@@ -107,7 +107,7 @@ const kardRouter = t.router({
       if (reserved) throw new TRPCError({ code: "CONFLICT", message: "This username is not available" });
 
       const shortCode = await generateShortCode();
-      const { links, username, firstName, lastName, headline, bio, company, email, phone, location, mode, theme } = input;
+      const { links, username, firstName, lastName, headline, bio, company, email, phone, location, mode, theme, avatarUrl } = input;
 
       return ctx.prisma.kard.create({
         data: {
@@ -119,6 +119,7 @@ const kardRouter = t.router({
           shortCode,
           mode: mode.toUpperCase() as any,
           theme: theme.toUpperCase() as any,
+          avatarUrl: avatarUrl || undefined,
           bio: bio ?? undefined,
           company: company ?? undefined,
           email: email ?? undefined,

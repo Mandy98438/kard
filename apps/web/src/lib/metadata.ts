@@ -5,13 +5,15 @@
 // ─────────────────────────────────────────────
 
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://kard.io";
+import { accountsOpen } from "@/lib/accounts";
+import { SITE_URL as APP_URL } from "@/lib/site";
+import { isUsername } from "@/lib/validations";
 
 // ── generateMetadata — called by Next.js at build/request time ──
 export async function generateCardMetadata(username: string): Promise<Metadata> {
+  if (!accountsOpen() || !isUsername(username)) return { title: "Not found · KARD" };
+
   const kard = await prisma.kard.findUnique({
     where: { username: username.toLowerCase(), active: true },
     select: {
@@ -37,7 +39,7 @@ export async function generateCardMetadata(username: string): Promise<Metadata> 
 
   const title = `${name}${verifiedSuffix} · KARD`;
   const description = kard.headline
-    ? `${kard.headline} — View ${kard.firstName}'s digital identity card on KARD`
+    ? `${kard.headline}. View ${kard.firstName}'s digital identity card on KARD`
     : `View ${name}'s digital identity card on KARD`;
 
   const ogImageUrl = `${APP_URL}/api/og/${kard.username}`;
@@ -66,7 +68,6 @@ export async function generateCardMetadata(username: string): Promise<Metadata> 
       title,
       description,
       images: [ogImageUrl],
-      creator: "@kard_io",
     },
     alternates: {
       canonical: cardUrl,
@@ -80,13 +81,13 @@ export async function generateCardMetadata(username: string): Promise<Metadata> 
 
 // ── Landing page metadata ─────────────────────
 export const landingMetadata: Metadata = {
-  title: "KARD — Your Digital Identity Card",
+  title: "Kard: your digital identity card",
   description:
-    "Create a verified digital identity card. Share it via QR or link. Works everywhere — WhatsApp, email, LinkedIn.",
+    "Make a digital identity card and share it with one link or QR code.",
   openGraph: {
-    title: "KARD — Your Digital Identity Card",
+    title: "Kard: your digital identity card",
     description:
-      "Create a verified digital identity card. Share it via QR or link. Works everywhere.",
+      "Make a digital identity card and share it with one link or QR code.",
     url: APP_URL,
     siteName: "KARD",
     images: [
@@ -94,16 +95,16 @@ export const landingMetadata: Metadata = {
         url: `${APP_URL}/og-default.png`,
         width: 1200,
         height: 630,
-        alt: "KARD — Digital Identity Cards",
+        alt: "Kard, digital identity cards",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "KARD — Your Digital Identity Card",
+    title: "Kard: your digital identity card",
     description:
-      "Create a verified digital identity card. Share it via QR or link.",
+      "Make a digital identity card and share it with one link or QR code.",
     images: [`${APP_URL}/og-default.png`],
   },
   robots: {

@@ -2,27 +2,18 @@ import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import "@/styles/globals.css";
 import "@/styles/animations.css";
-import { Playfair_Display, Roboto_Mono } from "next/font/google";
-import KardNav from "@/components/core/KardNav";
+import "./globals.css";
+import { Hanken_Grotesk } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair-display",
-  display: "swap",
-});
-
-const robotoMono = Roboto_Mono({
-  subsets: ["latin"],
-  variable: "--font-roboto-mono",
-  display: "swap",
-});
+const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Kard — One card. Every connection.", template: "%s — Kard" },
+  title: { default: "Kard: one card, every connection", template: "%s · Kard" },
   description: "Your digital identity card for everywhere.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://kard.io"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: "Kard — One card. Every connection.",
+    title: "Kard: one card, every connection",
     description: "Share your identity instantly with a single link or QR code.",
     type: "website",
     siteName: "Kard",
@@ -37,14 +28,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${playfairDisplay.variable} ${robotoMono.variable}`}>
-      <body className="bg-white text-black antialiased font-[var(--font-playfair-display)]">
+    <html lang="en" suppressHydrationWarning className={sans.variable}>
+      <body className="bg-white text-black antialiased">
         <Providers>
           {children}
         </Providers>
